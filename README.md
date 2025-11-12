@@ -58,16 +58,58 @@ npm run dev -- --host
 
 Open http://localhost:5173 (or the port shown) and set `VITE_API_BASE_URL` if the backend URL differs.
 
-## Docker Compose
+## Docker Compose (Recommended for Consistent Setup)
+
+This setup uses Docker Compose to run both frontend and backend in containers with hot-reload enabled. The frontend uses Vite proxy to communicate with the backend, so no hardcoded URLs are needed.
+
+### Prerequisites
+
+- Docker and Docker Compose installed
+- Groq API key
+
+### Setup
+
+1. **Create backend environment file:**
+   ```bash
+   cp backend/env.example backend/.env
+   # Edit backend/.env and set GROQ_API_KEY=<your key>
+   ```
+
+2. **Build and run with Docker Compose:**
+   ```bash
+   docker compose up --build
+   ```
+
+3. **Access the application:**
+   - Frontend: http://localhost:1400
+   - Backend API: http://localhost:8000
+   - Health check: http://localhost:8000/api/health
+
+### How It Works
+
+- **Frontend:** Runs on port 1400 with Vite dev server. All `/api/*` requests are proxied to the backend container.
+- **Backend:** Runs on port 8000 with auto-reload enabled. Code changes are reflected immediately.
+- **Volumes:** Code directories are mounted for hot-reload. The `backend/storage` directory persists embeddings between container restarts.
+- **Health Check:** The frontend waits for the backend to be healthy before starting.
+
+### Development
+
+With Docker Compose running, you can:
+- Edit frontend code in `frontend/src/` - changes hot-reload automatically
+- Edit backend code in `backend/app/` - changes hot-reload automatically (uvicorn --reload)
+- Upload PDFs and ask questions through the UI
+- View logs: `docker compose logs -f` (or `-f backend` / `-f frontend`)
+
+### Stopping
 
 ```bash
-docker compose up --build
+docker compose down
 ```
 
-- Frontend: http://localhost:4173
-- Backend: http://localhost:8000
-
-The compose file maps `backend/storage` into the backend container so your embeddings persist.
+To also remove volumes (clears storage):
+```bash
+docker compose down -v
+```
 
 ## Usage Flow
 

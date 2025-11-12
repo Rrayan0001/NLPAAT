@@ -1,4 +1,5 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
+// Use relative path in Docker (proxy handles it) or fallback to localhost for local dev
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export interface UploadSummary {
   processed_files: Record<string, number>;
